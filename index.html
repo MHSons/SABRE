@@ -90,6 +90,7 @@
             line-height: 1.15;
             color: #000000;
             text-transform: uppercase;
+            word-spacing: -0.5px;
         }
 
         .sabre-logo-wrap, .sabre-logo-wrap * {
@@ -127,38 +128,41 @@
         .word-table {
             width: 100%;
             border-collapse: collapse;
-            margin-bottom: 14px;
+            margin-bottom: 6px;
             table-layout: fixed;
         }
         .word-table th {
             text-align: left;
             vertical-align: bottom;
             font-weight: normal;
-            padding: 0 3px 1px 0;
+            padding: 0 2px 1px 0;
         }
         .dashes td {
             vertical-align: top;
-            padding: 0 3px 5px 0;
-            letter-spacing: -0.3px;
+            padding: 0 2px 4px 0;
+            letter-spacing: -0.6px;
             white-space: nowrap;
             overflow: hidden;
         }
         .flight-data td {
             text-align: left;
             vertical-align: top;
-            padding: 2px 3px 6px 0;
+            padding: 2px 2px 4px 0;
         }
 
         .airline-line {
-            margin-bottom: 24px;
-            padding-left: 25%;
+            margin-top: 2px;
+            margin-bottom: 10px;
+            padding-left: 18%;
+            word-spacing: -1px;
         }
 
         .footer-text {
             font-size: 6.3pt;
             color: #666666;
             text-align: justify;
-            line-height: 1.25;
+            line-height: 1.2;
+            word-spacing: -0.4px;
         }
         /* Tightly attached thin underline for the URL */
         .footer-text a {
@@ -344,6 +348,22 @@
         renderTicket();
     }
 
+    function addSixThirtyHours(depTimeStr) {
+        if (!depTimeStr || !depTimeStr.includes(':')) return "00:00";
+        const [h, m] = depTimeStr.split(':').map(Number);
+        const totalMinutes = (h * 60 + m + (6 * 60 + 30)) % (24 * 60);
+        const arrH = String(Math.floor(totalMinutes / 60)).padStart(2, '0');
+        const arrM = String(totalMinutes % 60).padStart(2, '0');
+        return `${arrH}:${arrM}`;
+    }
+
+    function onDepTimeChange(inputEl) {
+        const box = inputEl.closest('.segment-box');
+        const arrInput = box.querySelector('.f-arrtime');
+        arrInput.value = addSixThirtyHours(inputEl.value);
+        renderTicket();
+    }
+
     let segId = 0;
     function addFlight() {
         segId++;
@@ -352,7 +372,7 @@
         
         let defaultFlt = id === 1 ? "TK 715" : (id === 2 ? "TK 716" : `TK ${715 + id}`);
         let defaultDep = id === 1 ? "12:50" : (id === 2 ? "15:30" : "09:15");
-        let defaultArr = id === 1 ? "18:20" : (id === 2 ? "21:00" : "14:45");
+        let defaultArr = addSixThirtyHours(defaultDep);
 
         const div = document.createElement('div');
         div.className = 'segment-box';
@@ -370,7 +390,7 @@
                 </div>
                 <div class="form-group">
                     <label>DEP Time</label>
-                    <input type="time" class="f-deptime" value="${defaultDep}" onchange="renderTicket()">
+                    <input type="time" class="f-deptime" value="${defaultDep}" onchange="onDepTimeChange(this)">
                 </div>
                 <div class="form-group">
                     <label>ARR Time</label>
